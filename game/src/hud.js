@@ -17,7 +17,7 @@ function panel(ctx, x, y, w, h, alpha) {
   ctx.stroke();
 }
 
-function bar(ctx, x, y, w, h, frac, fill, label) {
+function bar(ctx, x, y, w, h, frac, fill) {
   ctx.fillStyle = 'rgba(0,0,0,0.55)';
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 6);
@@ -26,15 +26,25 @@ function bar(ctx, x, y, w, h, frac, fill, label) {
   ctx.beginPath();
   ctx.roundRect(x + 2, y + 2, Math.max(4, (w - 4) * Math.max(0, Math.min(1, frac))), h - 4, 4);
   ctx.fill();
-  ctx.font = 'bold 13px Georgia, serif';
+}
+
+// Bold near-black label on a light sand pill, ABOVE its bar: at
+// contact-sheet size white text inside a bright bar washed out entirely.
+function meterLabel(ctx, x, y, text) {
+  ctx.font = 'bold 15px Georgia, serif';
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#fff';
-  ctx.fillText(label, x + 8, y + h / 2 + 5);
+  const w = ctx.measureText(text).width + 14;
+  ctx.fillStyle = 'rgba(255,233,168,0.95)';
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, 19, 6);
+  ctx.fill();
+  ctx.fillStyle = '#2a1a08';
+  ctx.fillText(text, x + 7, y + 14);
 }
 
 function drawMeters(ctx, state) {
   const p = state.player;
-  panel(ctx, 14, 14, 268, 118, 0.55);
+  panel(ctx, 14, 14, 268, 142, 0.55);
   // Hearts.
   for (let i = 0; i < 5; i++) {
     const hx = 30 + i * 30;
@@ -49,11 +59,14 @@ function drawMeters(ctx, state) {
   ctx.font = 'bold 14px Georgia, serif';
   ctx.fillStyle = '#fff';
   ctx.fillText(`${Math.ceil(p.hp)} HP`, 186, 34);
-  bar(ctx, 26, 48, 244, 20, p.hunger / 100, '#ffb347', `HUNGER ${Math.floor(p.hunger)}`);
-  bar(ctx, 26, 74, 244, 20, p.thirst / 100, '#2fb3c9', `THIRST ${Math.floor(p.thirst)}`);
+  // Label above its bar, never white text inside a bright bar.
+  meterLabel(ctx, 26, 46, `HUNGER ${Math.floor(p.hunger)}`);
+  bar(ctx, 26, 68, 244, 20, p.hunger / 100, '#ffb347');
+  meterLabel(ctx, 26, 94, `THIRST ${Math.floor(p.thirst)}`);
+  bar(ctx, 26, 116, 244, 20, p.thirst / 100, '#2fb3c9');
   ctx.font = 'bold 13px Georgia, serif';
   ctx.fillStyle = '#ffe9a8';
-  ctx.fillText(`💧 Water carried: ${p.water}`, 26, 116);
+  ctx.fillText(`💧 Water carried: ${p.water}`, 26, 150);
 }
 
 function drawDials(ctx, state) {

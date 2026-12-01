@@ -167,55 +167,106 @@ function drawViper(ctx, c, night, animTime) {
   ctx.beginPath();
   ctx.ellipse(x, y + 26, 92, 16, 0, 0, Math.PI * 2);
   ctx.fill();
-  // Coiled body: a chain of sandy-gold segments with dark bands.
+  // Coil geometry, shared by the body, its outline and the dorsal stripe.
   const segs = 9;
-  for (let i = segs - 1; i >= 0; i--) {
+  const pos = [];
+  for (let i = 0; i < segs; i++) {
     const t = i / (segs - 1);
-    const sx = x - face * (100 - t * 150) + Math.sin(animTime * 3 + c.phase + t * 5) * 12;
-    const sy = y + 8 - Math.sin(t * Math.PI) * 26 + slither * (1 - t);
-    const r = 12 + Math.sin(t * Math.PI) * 14;
-    ctx.fillStyle = i % 2 === 0 ? '#d9a85c' : '#8a6a2a';
+    pos.push({
+      x: x - face * (100 - t * 150) + Math.sin(animTime * 3 + c.phase + t * 5) * 12,
+      y: y + 8 - Math.sin(t * Math.PI) * 26 + slither * (1 - t),
+      r: 12 + Math.sin(t * Math.PI) * 14,
+    });
+  }
+  // Coiled body: alternating light/dark scales, each dark-outlined, with a
+  // dorsal stripe tying them into one serpent instead of a string of beads.
+  for (let i = segs - 1; i >= 0; i--) {
+    const s = pos[i];
+    ctx.fillStyle = i % 2 === 0 ? '#e0b264' : '#7a5a22';
     ctx.beginPath();
-    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,235,180,0.5)';
+    ctx.strokeStyle = 'rgba(58,42,18,0.65)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,235,180,0.45)';
     ctx.beginPath();
-    ctx.arc(sx - r * 0.25, sy - r * 0.3, r * 0.45, 0, Math.PI * 2);
+    ctx.arc(s.x - s.r * 0.25, s.y - s.r * 0.3, s.r * 0.4, 0, Math.PI * 2);
     ctx.fill();
   }
-  // Head, raised and hunting.
+  ctx.strokeStyle = 'rgba(58,42,18,0.55)';
+  ctx.lineWidth = 5;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  pos.forEach((s, i) => {
+    if (i === 0) ctx.moveTo(s.x, s.y - s.r * 0.55);
+    else ctx.lineTo(s.x, s.y - s.r * 0.55);
+  });
+  ctx.stroke();
+  // Head: bigger, darker sand-brown, dark-outlined so it stands off the body.
   const hx = x + face * 62;
   const hy = y - 34 + slither * 0.5;
-  ctx.fillStyle = '#c99a45';
+  ctx.fillStyle = '#6b4a1f';
   ctx.beginPath();
-  ctx.ellipse(hx, hy, 26, 18, face * 0.25, 0, Math.PI * 2);
+  ctx.ellipse(hx, hy, 32, 21, face * 0.25, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#8a6a2a';
+  ctx.strokeStyle = '#3a2a12';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  // Brow ridge.
+  ctx.fillStyle = '#54381a';
   ctx.beginPath();
-  ctx.ellipse(hx + face * 8, hy - 6, 14, 7, face * 0.25, 0, Math.PI * 2);
+  ctx.ellipse(hx + face * 8, hy - 8, 16, 8, face * 0.25, 0, Math.PI * 2);
+  ctx.fill();
+  // Jaw line.
+  ctx.strokeStyle = '#3a2a12';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(hx + face * 30, hy + 2);
+  ctx.quadraticCurveTo(hx + face * 10, hy + 12, hx - face * 16, hy + 10);
+  ctx.stroke();
+  // Fangs.
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.moveTo(hx + face * 26, hy + 6);
+  ctx.lineTo(hx + face * 21, hy + 6);
+  ctx.lineTo(hx + face * 24, hy + 15);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(hx + face * 17, hy + 8);
+  ctx.lineTo(hx + face * 12, hy + 8);
+  ctx.lineTo(hx + face * 15, hy + 16);
+  ctx.closePath();
   ctx.fill();
   // Forked tongue.
   if (c.biteT > 0 || Math.sin(animTime * 2 + c.phase) > 0.6) {
     ctx.strokeStyle = '#e84a4a';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(hx + face * 24, hy + 4);
-    ctx.lineTo(hx + face * 38, hy + 8);
-    ctx.moveTo(hx + face * 38, hy + 8);
-    ctx.lineTo(hx + face * 46, hy + 2);
-    ctx.moveTo(hx + face * 38, hy + 8);
-    ctx.lineTo(hx + face * 46, hy + 14);
+    ctx.moveTo(hx + face * 30, hy + 4);
+    ctx.lineTo(hx + face * 44, hy + 8);
+    ctx.moveTo(hx + face * 44, hy + 8);
+    ctx.lineTo(hx + face * 52, hy + 2);
+    ctx.moveTo(hx + face * 44, hy + 8);
+    ctx.lineTo(hx + face * 52, hy + 14);
     ctx.stroke();
   }
-  // Red glowing eyes.
-  ctx.fillStyle = '#ff2e2e';
-  ctx.beginPath();
-  ctx.arc(hx + face * 8, hy - 8, 5.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#ff9d9d';
-  ctx.beginPath();
-  ctx.arc(hx + face * 8, hy - 8, 2.5, 0, Math.PI * 2);
-  ctx.fill();
+  // Two red glowing eyes.
+  for (const [ex, ey, er] of [[14, -9, 6], [3, -12, 5]]) {
+    ctx.fillStyle = 'rgba(255,46,46,0.35)';
+    ctx.beginPath();
+    ctx.arc(hx + face * ex, hy + ey, er + 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ff2e2e';
+    ctx.beginPath();
+    ctx.arc(hx + face * ex, hy + ey, er, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffd0d0';
+    ctx.beginPath();
+    ctx.arc(hx + face * ex, hy + ey, er * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
   // Label and red HP bar.
   ctx.font = 'bold 16px Georgia, serif';
   ctx.textAlign = 'center';

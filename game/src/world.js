@@ -25,7 +25,7 @@ export function timeLabel(timeInCycle, day) {
   const minute = Math.floor((clock % 1) * 60);
   const hh = String(hour).padStart(2, '0');
   const mm = String(minute).padStart(2, '0');
-  return { day, night, phase, text: `DAY ${day}  ${hh}:${mm}` };
+  return { day, night, phase, text: night ? `NIGHT ${day}  ${hh}:${mm}` : `DAY ${day}  ${hh}:${mm}` };
 }
 
 export function buildWorld(rng) {
@@ -191,7 +191,9 @@ function drawOasis(ctx, state, cam) {
   ctx.fillStyle = night ? '#cfe3ff' : '#fff';
   ctx.font = 'bold 15px Georgia, serif';
   ctx.textAlign = 'right';
-  ctx.fillText('O A S I S', cx - r - 18, cy + 6);
+  // Upper-left of the pool: the old spot (pool mid-height) sat under the
+  // gather float, the GATHERING text and the gather palm's fronds.
+  ctx.fillText('O A S I S', cx - r - 18, cy - 42);
 }
 
 export function drawWorld(ctx, state, cam) {

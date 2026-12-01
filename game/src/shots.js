@@ -48,6 +48,19 @@ export function applyShot(state, shot) {
   state.creatures = [];
   state.structures = [];
 
+  // Keep staged palms out from behind the top-centre day dial: a palm
+  // whose fronds poke above the dial panel reads as an overlap in every
+  // shot. Shift any such palm down-left into open sand.
+  for (const node of state.nodes) {
+    if (node.kind !== 'dates') continue;
+    const sx = node.x - state.cam.x;
+    const sy = node.y - state.cam.y;
+    if (sx > 440 && sx < 840 && sy > -20 && sy < 140) {
+      node.x -= 300;
+      node.y += 315;
+    }
+  }
+
   if (shot === 'day') {
     // Cover: bright late morning, tent and well built, viper big at centre-right.
     state.time = 62;
